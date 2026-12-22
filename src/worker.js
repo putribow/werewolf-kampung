@@ -55,6 +55,8 @@ export class Room extends DurableObject {
           if (o.now - (who.last || 0) < 400) throw new Error('Pelan-pelan, jangan spam.');
           ws.serializeAttachment({ ...who, last: o.now });
         }
+        // Tuan rumah menutup ruangan (atau keluar): ruangan dihapus untuk semua.
+        if (i === 0 && (m.t === 'close' || m.t === 'leave')) return await this.destroy();
         G.command(s, i, m, this.host(), o);
         if (m.t === 'leave') { ws.serializeAttachment({}); ws.send(JSON.stringify({ t: 'left' })); }
       }
@@ -79,8 +81,17 @@ export class Room extends DurableObject {
   online() {
     return new Set(this.ctx.getWebSockets().map(w => w.deserializeAttachment()?.token).filter(Boolean));
   }
-  // Tuan rumah = pemain paling awal yang masih tersambung.
-  host() { const on = this.online(); return Math.max(0, this.s.players.findIndex(p => on.has(p.token))); }
+  // Tuan rumah = pembuat ruangan, walaupun sedang terputus.
+  host() { return 0; }
+
+  async destroy() {
+    this.s = undefined;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    for (const w of this.ctx.getWebSockets()) {
+      try { w.serializeAttachment({}); w.send(JSON.stringify({ t: 'closed' })); } catch { /* sudah putus */ }
+    }
+  }
 
   async commit() {
     await this.ctx.storage.put('s', this.s);

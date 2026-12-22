@@ -65,7 +65,7 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(540px,calc(100vw -
 #left{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
 #left #scene{position:relative;height:auto;flex:1;min-height:0}
 #left #chat{max-width:none;margin:0;padding:12px clamp(16px,2vw,28px) 16px;background:var(--bg)}
-#msgs{height:clamp(96px,22vh,220px)}#msgs p{margin:0}
+#msgs{height:clamp(130px,30vh,320px);font-size:14px;line-height:1.35;padding:8px 12px}#msgs p{margin:0 0 2px}
 @media(min-width:900px){#left:has(#chat:not([hidden])) .house svg{max-width:min(96px,11vh)}#left:has(#chat:not([hidden])) #village{padding-bottom:10px;gap:4px 8px}}
 @media(max-width:899px){body{display:flex;flex-direction:column}#left{display:contents}#left #scene{flex:none}#left #chat{order:3;padding:0 16px 24px}#left #chat[hidden]{display:none}}
 </style></head>
@@ -118,6 +118,7 @@ function connect(){clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}
     if(m.t==='joined'){store('ww-'+code,m.token);creating=false;error=''}
     if(m.t==='state'){V=m.v;ends=V.left===null?0:Date.now()+V.left}
     if(m.t==='error'){error=m.text;if(!m.joined){store('ww-'+code,null);V=null;ws.onclose=null;ws.close()}}
+    if(m.t==='closed'){store('ww-'+code,null);ws.onclose=null;ws.close();V=null;code=undefined;creating=false;history.replaceState(0,'','/');draw();error='Ruangan sudah ditutup oleh tuan rumah.'}
     if(m.t==='left'){store('ww-'+code,null);location.href='/'}
     draw()}}
 setInterval(()=>ws?.readyState===1&&ws.send('ping'),25000);
@@ -129,12 +130,18 @@ const confirmBtn=(a,label)=>`<button class="go" data-a="${a}" ${pick===null?'dis
 const myRole=()=>{const r=V.players[V.me].role,mates=V.players.filter((p,j)=>j!==V.me&&p.role==='werewolf'&&r==='werewolf');
   return`<div class="fallen">${ART[r]}<div><h2>Kamu ${LABEL[r]}</h2>${DESC[r]}${mates.length?` Sesamamu: <b>${mates.map(p=>esc(p.name)).join(', ')}</b>.`:''}${V.players[V.me].alive?'':' <b>Kamu sudah mati.</b>'}</div></div>`};
 const checks=()=>{const e=Object.entries(V.checks||{});return e.length?`<p class="note">Hasil cek: ${e.map(([i,w])=>`${nm(i)} <b>${w?'werewolf':'bukan'}</b>`).join(', ')}</p>`:''};
+const CLOSE='<button class="alt" data-a="close-room">Tutup ruangan</button>';
+// Ruangan lama buatan browser ini ditutup saat membuat ruangan baru.
+function closeOld(){const old=store('ww-mine'),t=old&&store('ww-'+old);if(!t)return;
+  const w=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/'+old);
+  w.onopen=()=>{w.send(JSON.stringify({t:'join',token:t}));w.send(JSON.stringify({t:'close'}))};
+  w.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='closed'||m.t==='error'){store('ww-'+old,null);w.close()}}}
 const clockHtml='<div id="timer" role="timer"></div>';
 
 function body(){
   if(!V)return`<h1>Werewolf Kampung</h1><p>${code?`Kamu diundang ke ruangan <b>${esc(code)}</b>.`:'Tiap pemain pakai perangkat sendiri. 5 sampai 12 orang.'}</p><input id="name" maxlength="14" placeholder="Namamu" aria-label="Namamu" autocomplete="off"><button class="go" data-a="enter">${code?'Gabung':'Buat ruangan'}</button>${code?'<p><a href="/" style="color:inherit">Buat ruangan baru</a></p>':''}`;
   const me=V.players[V.me],host=V.me===V.host,p=V.phase;
-  if(p==='lobby')return`<h1>Ruangan ${esc(code)}</h1><p>Kirim link ini ke temanmu.</p><p class="note" id="link">${esc(location.origin+'/r/'+code)}</p><button class="alt" data-a="copy">Salin link</button><div class="people">${V.players.map((q,i)=>`<div><span><b>${esc(q.name)}</b>${i===V.host?' (tuan rumah)':''}${q.online?'':' (terputus)'}</span>${host&&i!==V.me?`<button class="alt" data-a="kick" data-t="${i}">Keluarkan</button>`:''}</div>`).join('')}</div>${host?`<button class="go" data-a="start" ${V.players.length<5?'disabled':''}>${V.players.length<5?`Menunggu ${5-V.players.length} pemain lagi`:'Mulai permainan'}</button>`:'<p>Menunggu tuan rumah memulai.</p>'}<button class="alt" data-a="leave">Keluar ruangan</button>`;
+  if(p==='lobby')return`<h1>Ruangan ${esc(code)}</h1><p>Kirim link ini ke temanmu.</p><p class="note" id="link">${esc(location.origin+'/r/'+code)}</p><button class="alt" data-a="copy">Salin link</button><div class="people">${V.players.map((q,i)=>`<div><span><b>${esc(q.name)}</b>${i===V.host?' (tuan rumah)':''}${q.online?'':' (terputus)'}</span>${host&&i!==V.me?`<button class="alt" data-a="kick" data-t="${i}">Keluarkan</button>`:''}</div>`).join('')}</div>${host?`<button class="go" data-a="start" ${V.players.length<5?'disabled':''}>${V.players.length<5?`Menunggu ${5-V.players.length} pemain lagi`:'Mulai permainan'}</button>`:'<p>Menunggu tuan rumah memulai.</p>'}${host?CLOSE:'<button class="alt" data-a="leave">Keluar ruangan</button>'}`;
   if(p==='night'){const t=V.turn,mine=me.alive&&t===me.role;let act='';
     if(mine&&t==='werewolf')act=V.victim===null?`<p>Diskusikan di chat, lalu pilih korban.</p>${opts(V.targets)}${confirmBtn('act','Kunci korban')}`:`<p class="note">${nm(V.locker)} memilih <b>${nm(V.victim)}</b>.</p><button class="go" data-a="unlock">Ganti korban</button>`;
     else if(mine&&t==='polisi')act=V.bullet?`<p>Pelurumu tinggal satu.</p>${opts(V.targets)}${confirmBtn('act','Simpan pilihan')}`:'<p class="note">Pelurumu sudah habis. Tunggu sebentar.</p>';
@@ -145,7 +152,7 @@ function body(){
   if(p==='vote')return`<h1>Siapa yang dieliminasi?</h1>${clockHtml}<p>${V.voted} suara masuk.</p>${!me.alive?'<p class="note">Kamu sudah mati, jadi tidak ikut voting.</p>':V.myVote!==null?`<p class="note">Suaramu: <b>${V.myVote<0?'Abstain':nm(V.myVote)}</b></p>`:opts([...V.players.map((q,i)=>i).filter(i=>i!==V.me&&V.players[i].alive),-1])+confirmBtn('vote','Kirim suara')}`;
   if(p==='result'){const m=V.tally[0][1];return`<h1>${V.out!==null?nm(V.out)+' dieliminasi':'Tidak ada yang dieliminasi'}</h1>${V.out!==null?person(V.out):`<p>${V.why==='seri'?'Suara terbanyak seri.':'Abstain mendapat suara terbanyak.'}</p>`}<div class="list">${V.tally.map(([k,v])=>`<div class="bar ${v===m?'top':''}"><span>${k<0?'Abstain':nm(k)}</span><i style="width:${v/m*100}%"></i><span>${v}</span></div>`).join('')}</div>${clockHtml}`}
   const N=i=>i===null?'tidak ada':nm(i);
-  return`<h1>${V.winner==='warga'?'Warga menang':'Werewolf menang'}</h1><div class="cast">${V.players.map((q,i)=>`<div class="fallen">${ART[q.role]}<div><b>${nm(i)}</b><small>${LABEL[q.role]}, ${q.alive?'selamat':'mati'}</small></div></div>`).join('')}</div>${host?'<button class="go" data-a="again">Main Lagi</button>':'<p>Menunggu tuan rumah menekan Main Lagi.</p>'}<h2>Yang sebenarnya terjadi</h2><div class="list">${V.log.map(l=>l.t==='malam'?`<p><b>Malam ${l.round}:</b> korban incaran ${N(l.victim)}, dilindungi ${N(l.guard)}, dicek ${N(l.check)}, ditembak ${N(l.shot)}.</p>`:`<p><b>Siang ${l.round}:</b> ${l.out===null?'tidak ada yang dieliminasi':nm(l.out)+' dieliminasi'}.</p>`).join('')}</div>`}
+  return`<h1>${V.winner==='warga'?'Warga menang':'Werewolf menang'}</h1><div class="cast">${V.players.map((q,i)=>`<div class="fallen">${ART[q.role]}<div><b>${nm(i)}</b><small>${LABEL[q.role]}, ${q.alive?'selamat':'mati'}</small></div></div>`).join('')}</div>${host?'<button class="go" data-a="again">Main Lagi</button>'+CLOSE:'<p>Menunggu tuan rumah menekan Main Lagi.</p>'}<h2>Yang sebenarnya terjadi</h2><div class="list">${V.log.map(l=>l.t==='malam'?`<p><b>Malam ${l.round}:</b> korban incaran ${N(l.victim)}, dilindungi ${N(l.guard)}, dicek ${N(l.check)}, ditembak ${N(l.shot)}.</p>`:`<p><b>Siang ${l.round}:</b> ${l.out===null?'tidak ada yang dieliminasi':nm(l.out)+' dieliminasi'}.</p>`).join('')}</div>`}
 
 function scene(){const P=V?V.players:[],n=P.length;$('#village').style.setProperty('--cols',n<7?n||1:Math.ceil(n/2));
   $('#village').innerHTML=P.map((p,i)=>`<div class="house ${p.alive?'':'dead'} ${i===V.me?'now':''}">${house(i,p.alive)}<b>${esc(p.name)}</b>${!p.alive&&p.role?`<small>${LABEL[p.role]}</small>`:''}</div>`).join('')}
@@ -167,9 +174,10 @@ setInterval(clock,250);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
   if(a==='rules')return $('#dRules').showModal();if(a==='close')return $('#dRules').close();
   if(a==='enter'){wantName=$('#name').value.trim();if(!wantName){error='Isi namamu dulu.';return draw()}
-    if(!code){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>A[x%32]).join('');creating=true;history.replaceState(0,'','/r/'+code)}
+    if(!code){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>A[x%32]).join('');creating=true;history.replaceState(0,'','/r/'+code);closeOld();store('ww-mine',code)}
     error='';return connect()}
   if(a==='copy')return navigator.clipboard?.writeText($('#link').textContent).then(()=>b.textContent='Link tersalin',()=>{});
+  if(a==='close-room'){if(b.dataset.sure)return send({t:'close'});b.dataset.sure=1;b.textContent='Tekan sekali lagi untuk menutup';return}
   if(a==='pick'){pick=+b.dataset.t;return draw()}
   error='';
   if(a==='act'||a==='vote')return send({t:a,target:pick});
