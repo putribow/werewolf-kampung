@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Werewolf Kampung</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--sky1:#0f3a44;--sky2:#4b8580;--hill1:#2a5f60;--hill2:#17424a;--hill3:#0c2a31;--orb:#f4efdc;--bg:#0a2026;--card:#14333a;--line:#3c636a;--ink:#f3f1e6;--soft:#b4cbca;--red:#cc3a24;--pick:#f4efdc;--pickink:#0a2026}
+[data-time=day]{color-scheme:light;--sky1:#5fbccb;--sky2:#fbe3a6;--hill1:#8cc4a0;--hill2:#4c9a7c;--hill3:#24695a;--orb:#fff6c9;--bg:#fff;--card:#eef5f2;--line:#8aa9a2;--ink:#10292c;--soft:#48656a;--pick:#10292c;--pickink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(400px,1fr);overflow-x:clip}
+h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere;outline:0}
+h1{font-size:clamp(32px,4vw,46px)}h2{font-size:21px}p{margin:0}
+#scene{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%);display:flex;align-items:flex-end}
+#scene>svg{position:absolute;inset:0;width:100%;height:100%}
+#village{position:relative;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;padding:0 4% 30px}
+.house{text-align:center;color:#fff;font-size:14px;line-height:1.25}
+.house svg{display:block;width:100%;max-width:120px;margin:auto}
+.house b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:9px;background:#0a2026;vertical-align:top}
+.house.now b{background:#f4efdc;color:#0a2026}.house.dead b{text-decoration:line-through;color:#c3d0cf}
+.house small{display:table;margin:2px auto 0;padding:0 5px;border-radius:7px;font-size:13px;color:#0a2026;background:#f4efdc}
+main{display:flex;flex-direction:column;min-height:100%;padding:18px clamp(16px,4vw,56px) 28px}
+nav{display:flex;gap:4px;justify-content:flex-end;margin-right:-12px}
+nav button{background:none;border:0;color:var(--soft);padding:0 12px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#view{margin:auto 0;display:grid;gap:18px;padding-block:14px;width:100%;max-width:560px;justify-self:center;align-self:center}
+button,input{font:inherit;color:inherit;min-height:46px;border-radius:12px}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[data-time=night] :focus-visible{outline-color:#ffd56b}
+.go{background:var(--red);color:#fff;border:0;font-weight:700;font-size:18px;padding:13px 20px;width:100%;min-height:54px}
+.go:hover{filter:brightness(1.1)}.go:disabled{background:var(--card);color:var(--soft);cursor:not-allowed;filter:none}
+.alt{background:none;border:2px solid var(--line);font-weight:600;padding:8px 16px}
+.soft{color:var(--soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.count{display:flex;align-items:center;gap:14px}.count button{width:52px;font-size:24px;line-height:1;background:var(--card);border:2px solid var(--line)}.count output{font:34px Caprasimo,Georgia,serif;width:1.6em;text-align:center}
+.names,.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.names input{width:100%;background:var(--card);border:2px solid var(--line);padding:8px 12px}.names input::placeholder{color:var(--soft)}
+.names input[aria-invalid=true]{border-color:#ff7a5f}
+.names label{font-size:14px;color:var(--soft);display:block}
+.err{background:#fff;color:#a32310;font-weight:600;border-radius:10px;padding:10px 14px}
+.opts button{background:var(--card);border:2px solid var(--line);padding:8px 12px;text-align:left;font-weight:600;line-height:1.25;overflow-wrap:anywhere;min-height:54px}
+.opts button small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.opts button:hover:enabled{border-color:var(--ink)}
+.opts button[aria-pressed=true]{background:var(--pick);color:var(--pickink);border-color:var(--pick)}.opts button[aria-pressed=true] small{color:inherit}
+.opts button:disabled{opacity:.6;cursor:not-allowed}.opts .wide{grid-column:1/-1}
+.note{background:var(--card);border-radius:12px;padding:12px 16px}
+.role{display:flex;gap:20px;align-items:center}.role svg{width:170px;flex:none;border-radius:16px}
+.fallen{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:10px}.fallen svg{width:76px;flex:none;border-radius:10px}
+#clock{font:clamp(72px,11vw,120px)/1 Caprasimo,Georgia,serif;font-variant-numeric:tabular-nums}
+#clock.low{color:var(--red)}
+.bar{display:grid;grid-template-columns:7.5em 1fr 1.6em;gap:10px;align-items:center;font-weight:600;overflow-wrap:anywhere}.bar i{display:block;height:22px;border-radius:5px;background:var(--soft)}.bar.top i{background:var(--red)}
+.list{display:grid;gap:8px}ol{margin:0;padding-left:1.3em}
+.cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cast .fallen{padding:6px;gap:10px;line-height:1.25;overflow-wrap:anywhere}.cast svg{width:54px}
+.cast small{display:block;font-size:14px;color:var(--soft)}
+dialog{border:0;border-radius:18px;padding:24px;max-width:min(540px,calc(100vw - 32px));background:var(--bg);color:var(--ink);line-height:1.5}dialog::backdrop{background:#041115cc}dialog h2{margin-bottom:10px}dialog ul{padding-left:1.2em;margin:0 0 18px}dialog li{margin-bottom:6px}
+@media(max-width:899px){body{display:block;height:auto}#scene{position:relative;height:auto;padding-top:96px}#village{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px 4px;padding:0 10px 14px}.house svg{max-width:74px}.house{font-size:13px}.house b{padding:1px 5px}main{min-height:60vh;padding-top:6px}#view{margin:0 auto}}
+@media(max-width:480px){#scene{padding-top:64px}.role svg{width:112px}.role{gap:14px}.cast,.names{gap:8px}}
+#chat{display:grid;gap:8px;width:100%;max-width:560px;justify-self:center;align-self:center;margin-bottom:auto}#chat[hidden]{display:none}
+#msgs{height:220px;overflow-y:auto;background:var(--card);border-radius:12px;padding:10px 14px;overflow-wrap:anywhere}#msgs b{margin-right:6px}
+#chat.wolf #msgs{border:2px solid var(--red)}
+#chat form{display:flex;gap:8px}#chat input,#view input{flex:1;width:100%;background:var(--card);border:2px solid var(--line);padding:8px 12px}#chat form .go{width:auto;min-height:46px;padding:8px 18px}
+#chat input:disabled{opacity:.6}#timer{font:40px Caprasimo,Georgia,serif;font-variant-numeric:tabular-nums}
+.people{display:grid;gap:8px}.people div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:8px 14px;min-height:46px}
+#err:empty{display:none}
+.house.dead.now b{color:#48656a}
+</style></head>
+<body data-time="night">
+<section id="scene" aria-label="Kampung"><svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<g fill="var(--orb)" opacity=".75"><circle cx="90" cy="90" r="2.5"/><circle cx="210" cy="190" r="2"/><circle cx="330" cy="60" r="3"/><circle cx="420" cy="230" r="2"/><circle cx="710" cy="70" r="2.5"/><circle cx="60" cy="290" r="2"/><circle cx="750" cy="260" r="2"/></g>
+<circle cx="545" cy="205" r="135" fill="var(--orb)"/><path d="M620 93a135 135 0 0 1-135 233 135 135 0 0 0 135-233" fill="#7d9a86" opacity=".28"/><g fill="#7d9a86" opacity=".25"><circle cx="500" cy="160" r="22"/><circle cx="565" cy="235" r="14"/><circle cx="535" cy="120" r="10"/></g>
+<path d="M0 390Q120 270 260 350T560 330T800 350V900H0Z" fill="var(--hill1)"/>
+<path d="M0 470Q180 390 340 430Q480 300 610 335Q700 360 800 440V900H0Z" fill="var(--hill2)"/>
+<g id="howl" fill="var(--hill2)"><path d="M500 352C497 318 503 292 525 270L532 235 521 243 526 226 510 229 554 176 557 160 567 174Q586 188 580 207L571 232Q590 262 588 300L598 345Q616 330 618 300 636 330 612 362Z"/></g>
+<path d="M0 560Q220 480 420 530T800 520V900H0Z" fill="var(--hill3)"/>
+<g fill="none" stroke="var(--hill3)" stroke-linecap="round"><path d="M92 590Q116 470 88 372" stroke-width="13"/><g stroke-width="15"><path d="M88 372Q40 330 8 372"/><path d="M88 372Q60 300 18 304"/><path d="M88 372Q104 296 150 300"/><path d="M88 372Q140 336 172 386"/><path d="M88 372Q80 420 50 440"/></g></g>
+</svg><div id="village"></div></section>
+<main><nav><button data-a="rules">Aturan</button></nav><div id="view"></div>
+<div id="chat" hidden><b id="chatName"></b><div id="msgs" role="log" aria-live="polite"></div><form><input id="text" maxlength="200" autocomplete="off" aria-label="Tulis pesan"><button class="go">Kirim</button></form></div></main>
+<dialog id="dRules"><h2>Aturan singkat</h2><ul>
+<li>Malam berjalan bergiliran: werewolf (2 menit), peramal, dokter, lalu polisi (masing-masing 1 menit).</li>
+<li><b>Werewolf</b> berdiskusi di chat khusus. Pilihan korban terkunci; tombol "Ganti korban" membukanya lagi.</li>
+<li><b>Peramal</b> mengecek 1 pemain. <b>Dokter</b> melindungi 1 pemain, tidak boleh orang yang sama 2 malam berturut-turut.</li>
+<li><b>Polisi</b> punya 1 peluru. Perlindungan dokter tidak menahan peluru.</li>
+<li>Siang: diskusi 3 menit lalu voting rahasia. Seri atau abstain terbanyak: tidak ada yang dieliminasi.</li>
+<li>Warga menang kalau semua werewolf mati. Werewolf menang kalau jumlahnya sama atau lebih banyak dari sisa pemain lain.</li></ul>
+<button class="go" data-a="close">Tutup aturan</button></dialog>
+<script>{
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const LABEL={werewolf:'Werewolf',peramal:'Peramal',dokter:'Dokter',polisi:'Polisi',warga:'Warga'};
+const DESC={werewolf:'Malam hari, pilih korban bersama sesama werewolf.',peramal:'Tiap malam, cek satu pemain.',dokter:'Tiap malam, lindungi satu pemain.',polisi:'Kamu punya satu peluru sepanjang game.',warga:'Temukan werewolf lewat diskusi dan voting.'};
+// Gambar tokoh
+const face=(bg,skin,body,x)=>`<svg viewBox="0 0 160 170" aria-hidden="true"><rect width="160" height="170" fill="${bg}"/><path d="M18 170Q22 122 80 120T142 170Z" fill="${body}"/><path d="M80 120Q138 122 142 170H104Q108 135 80 120" opacity=".18"/>${x(`<path d="M66 100h28v26q-14 12-28 0z" fill="${skin}"/><path d="M66 112q14 10 28 0v6q-14 10-28 0z" opacity=".2"/><ellipse cx="80" cy="76" rx="32" ry="36" fill="${skin}"/><path d="M92 43a32 36 0 0 1-8 69 40 50 0 0 0 8-69" opacity=".12"/><circle cx="68" cy="78" r="4" fill="#1b1a1a"/><circle cx="92" cy="78" r="4" fill="#1b1a1a"/>`)}</svg>`;
+const ART={
+werewolf:face('#cc3a24','','#2b3438',()=>`<path d="M36 82 32 18 62 42Q80 34 98 42L128 18 124 82Q122 108 104 116L80 146 56 116Q38 108 36 82Z" fill="#4c5a5e"/><path d="M80 37Q90 37 98 42L128 18 124 82Q122 108 104 116L80 146Z" fill="#39464a"/><path d="M39 32 43 58 56 46Z M121 32 117 58 104 46Z" fill="#d98a78"/><path d="M62 94 80 84 98 94 94 122 80 138 66 122Z" fill="#c9d0cb"/><path d="M50 72 72 80 56 86Z M110 72 88 80 104 86Z" fill="#ffd56b"/><path d="M71 94h18l-9 12z" fill="#15191b"/><path d="M66 116q14 10 28 0" stroke="#15191b" stroke-width="3" fill="none"/><path d="M69 118l4 10 4-7zM91 118l-4 10-4-7z" fill="#fff"/>`),
+peramal:face('#6cb8b0','#b9774e','#5a2a52',f=>`<path d="M36 124Q28 34 80 28T124 124Z" fill="#7d3b70"/>${f}<path d="M46 66Q54 36 80 36T114 66Q80 48 46 66Z" fill="#9a4f8a"/><circle cx="80" cy="50" r="6" fill="#ffd56b"/><path d="M70 96q10 6 20 0" stroke="#5b2b1b" stroke-width="3" fill="none"/><circle cx="80" cy="146" r="22" fill="#d9f4ee"/><path d="M96 131a22 22 0 0 1-28 33 26 26 0 0 0 28-33" fill="#8fd0c6"/><circle cx="72" cy="138" r="5" fill="#fff"/>`),
+dokter:face('#f0b94d','#d79a6d','#f7f7f2',f=>`${f}<path d="M46 74Q42 34 80 34T114 74Q106 54 80 54T46 74Z" fill="#2b2320"/><path d="M52 88h56v12q-12 16-28 16t-28-16z" fill="#8fd0c6"/><path d="M58 97h44" stroke="#5fa79d" stroke-width="2"/><path d="M58 124q0 30 22 30t22-30" stroke="#274b52" stroke-width="5" fill="none"/><circle cx="80" cy="154" r="8" fill="#274b52"/><path d="M116 142h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="#cc3a24"/>`),
+polisi:face('#e9e3cf','#a9683f','#6b4f35',f=>`${f}<path d="M64 97q16-9 32 0" stroke="#241712" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M34 46Q80 8 126 46L116 62H44Z" fill="#3d2d20"/><path d="M42 58Q80 46 118 58L122 68Q80 56 38 68Z" fill="#1d1613"/><path d="M80 28l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd56b"/><path d="M66 122 80 138 94 122" fill="none" stroke="#3d2d20" stroke-width="6"/><path d="M112 140l12-4 10 4q0 16-11 21-11-5-11-21z" fill="#ffd56b"/>`),
+warga:face('#4c9a7c','#c4875a','#e8e2cf',f=>`${f}<path d="M12 60 80 10 148 60Q80 42 12 60Z" fill="#e3bd6a"/><path d="M80 10 148 60Q114 50 80 50Z" fill="#c2954a"/><path d="M12 60Q80 42 148 60" stroke="#94692c" stroke-width="3" fill="none"/><path d="M69 95q11 9 22 0" stroke="#5b2b1b" stroke-width="3" fill="none"/><path d="M58 122 80 142 102 122" fill="none" stroke="#cc3a24" stroke-width="9"/>`)};
+const ROOF=['#b5472f','#8a4f7d','#3f8f8b','#c98a35','#7a5a45','#4d7a4a'];
+const house=(k,lit)=>`<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M26 86v10M60 86v10M94 86v10" stroke="#2b1c14" stroke-width="6"/><path d="M20 46h80v42H20z" fill="${lit?'#a8714a':'#52504c'}"/><path d="M74 46h26v42H74z" opacity=".22"/><path d="M4 50 30 12Q60 24 90 12L116 50Q60 40 4 50Z" fill="${lit?ROOF[k%6]:'#3a4244'}"/><path d="M90 12 116 50Q96 45 74 45Q86 32 90 12" opacity=".25"/><path d="M28 56h20v18H28zM76 56h18v18H76z" fill="${lit?'#ffd56b':'#1a2225'}"/><path d="M38 56v18M28 65h20M85 56v18M76 65h18" stroke="#4a3022" stroke-width="2"/><path d="M53 58h16v30H53z" fill="#3b2519"/></svg>`;
+
+
+let code=(location.pathname.match(/^\/r\/([A-Z2-9]{6})$/i)||[])[1]?.toUpperCase(),V=null,ws,pick=null,key='',html='',ends=0,error='',retry=0,wantName='',creating=false;
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+const token=()=>store('ww-'+code);
+const send=m=>ws?.readyState===1&&ws.send(JSON.stringify(m));
+function connect(){clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}
+  ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/'+code);
+  ws.onopen=()=>send({t:'join',token:token(),name:wantName,create:creating});
+  ws.onclose=()=>{if(token()){error='Sambungan terputus, mencoba lagi…';draw();retry=setTimeout(connect,1500)}else{error||='Tidak bisa tersambung. Coba lagi.';draw()}};
+  ws.onmessage=e=>{if(e.data==='pong')return;const m=JSON.parse(e.data);
+    if(m.t==='joined'){store('ww-'+code,m.token);creating=false;error=''}
+    if(m.t==='state'){V=m.v;ends=V.left===null?0:Date.now()+V.left}
+    if(m.t==='error'){error=m.text;if(!m.joined){store('ww-'+code,null);V=null;ws.onclose=null;ws.close()}}
+    if(m.t==='left'){store('ww-'+code,null);location.href='/'}
+    draw()}}
+setInterval(()=>ws?.readyState===1&&ws.send('ping'),25000);
+
+const nm=i=>esc(V.players[i].name);
+const person=i=>`<div class="fallen">${ART[V.players[i].role]}<div><h2>${nm(i)}</h2>Perannya: ${LABEL[V.players[i].role]}</div></div>`;
+const opts=(list,extra=()=>'')=>`<div class="opts">${list.map(t=>`<button data-a="pick" data-t="${t}" aria-pressed="${pick===t}" class="${t<0?'wide':''}">${t<0?(V.phase==='vote'?'Abstain':'Jangan tembak, simpan peluru'):nm(t)}${extra(t)}</button>`).join('')}</div>`;
+const confirmBtn=(a,label)=>`<button class="go" data-a="${a}" ${pick===null?'disabled':''}>${label}</button>`;
+const myRole=()=>{const r=V.players[V.me].role,mates=V.players.filter((p,j)=>j!==V.me&&p.role==='werewolf'&&r==='werewolf');
+  return`<div class="fallen">${ART[r]}<div><h2>Kamu ${LABEL[r]}</h2>${DESC[r]}${mates.length?` Sesamamu: <b>${mates.map(p=>esc(p.name)).join(', ')}</b>.`:''}${V.players[V.me].alive?'':' <b>Kamu sudah mati.</b>'}</div></div>`};
+const checks=()=>{const e=Object.entries(V.checks||{});return e.length?`<p class="note">Hasil cek: ${e.map(([i,w])=>`${nm(i)} <b>${w?'werewolf':'bukan'}</b>`).join(', ')}</p>`:''};
+const clockHtml='<div id="timer" role="timer"></div>';
+
+function body(){
+  if(!V)return`<h1>Werewolf Kampung</h1><p>${code?`Kamu diundang ke ruangan <b>${esc(code)}</b>.`:'Tiap pemain pakai perangkat sendiri. 5 sampai 12 orang.'}</p><input id="name" maxlength="14" placeholder="Namamu" aria-label="Namamu" autocomplete="off"><button class="go" data-a="enter">${code?'Gabung':'Buat ruangan'}</button>${code?'<p><a href="/" style="color:inherit">Buat ruangan baru</a></p>':''}`;
+  const me=V.players[V.me],host=V.me===V.host,p=V.phase;
+  if(p==='lobby')return`<h1>Ruangan ${esc(code)}</h1><p>Kirim link ini ke temanmu.</p><p class="note" id="link">${esc(location.origin+'/r/'+code)}</p><button class="alt" data-a="copy">Salin link</button><div class="people">${V.players.map((q,i)=>`<div><span><b>${esc(q.name)}</b>${i===V.host?' (tuan rumah)':''}${q.online?'':' (terputus)'}</span>${host&&i!==V.me?`<button class="alt" data-a="kick" data-t="${i}">Keluarkan</button>`:''}</div>`).join('')}</div>${host?`<button class="go" data-a="start" ${V.players.length<5?'disabled':''}>${V.players.length<5?`Menunggu ${5-V.players.length} pemain lagi`:'Mulai permainan'}</button>`:'<p>Menunggu tuan rumah memulai.</p>'}<button class="alt" data-a="leave">Keluar ruangan</button>`;
+  if(p==='night'){const t=V.turn,mine=me.alive&&t===me.role;let act='';
+    if(mine&&t==='werewolf')act=V.victim===null?`<p>Diskusikan di chat, lalu pilih korban.</p>${opts(V.targets)}${confirmBtn('act','Kunci korban')}`:`<p class="note">${nm(V.locker)} memilih <b>${nm(V.victim)}</b>.</p><button class="go" data-a="unlock">Ganti korban</button>`;
+    else if(mine&&t==='polisi')act=V.bullet?`<p>Pelurumu tinggal satu.</p>${opts(V.targets)}${confirmBtn('act','Simpan pilihan')}`:'<p class="note">Pelurumu sudah habis. Tunggu sebentar.</p>';
+    else if(mine)act=`<p>${t==='peramal'?'Siapa yang mau kamu cek?':'Siapa yang kamu lindungi?'+(V.last!=null?` Kemarin: ${nm(V.last)}, jadi harus orang lain.`:'')}</p>${opts(V.targets)}${confirmBtn('act',t==='peramal'?'Cek pemain ini':'Lindungi')}`;
+    return`<h1>${mine?'Giliranmu':LABEL[t]+' sedang memilih'}</h1>${clockHtml}${act}${checks()}${myRole()}`}
+  if(p==='dawn'){const d=V.deaths;return`<h1>${d.length?(d.length>1?d.length+' orang ditemukan tewas':nm(d[0])+' ditemukan tewas'):'Semua orang selamat'}</h1><p>Pagi ke-${V.round}.</p>${d.map(person).join('')}${clockHtml}${checks()}`}
+  if(p==='day')return`<h1>Siapa werewolfnya?</h1>${clockHtml}<p>Diskusikan di chat.</p>${me.alive?`<button class="go" data-a="ready" ${V.iReady?'disabled':''}>Siap voting (${V.ready})</button>`:''}${checks()}${myRole()}`;
+  if(p==='vote')return`<h1>Siapa yang dieliminasi?</h1>${clockHtml}<p>${V.voted} suara masuk.</p>${!me.alive?'<p class="note">Kamu sudah mati, jadi tidak ikut voting.</p>':V.myVote!==null?`<p class="note">Suaramu: <b>${V.myVote<0?'Abstain':nm(V.myVote)}</b></p>`:opts([...V.players.map((q,i)=>i).filter(i=>i!==V.me&&V.players[i].alive),-1])+confirmBtn('vote','Kirim suara')}`;
+  if(p==='result'){const m=V.tally[0][1];return`<h1>${V.out!==null?nm(V.out)+' dieliminasi':'Tidak ada yang dieliminasi'}</h1>${V.out!==null?person(V.out):`<p>${V.why==='seri'?'Suara terbanyak seri.':'Abstain mendapat suara terbanyak.'}</p>`}<div class="list">${V.tally.map(([k,v])=>`<div class="bar ${v===m?'top':''}"><span>${k<0?'Abstain':nm(k)}</span><i style="width:${v/m*100}%"></i><span>${v}</span></div>`).join('')}</div>${clockHtml}`}
+  const N=i=>i===null?'tidak ada':nm(i);
+  return`<h1>${V.winner==='warga'?'Warga menang':'Werewolf menang'}</h1><div class="cast">${V.players.map((q,i)=>`<div class="fallen">${ART[q.role]}<div><b>${nm(i)}</b><small>${LABEL[q.role]}, ${q.alive?'selamat':'mati'}</small></div></div>`).join('')}</div>${host?'<button class="go" data-a="again">Main Lagi</button>':'<p>Menunggu tuan rumah menekan Main Lagi.</p>'}<h2>Yang sebenarnya terjadi</h2><div class="list">${V.log.map(l=>l.t==='malam'?`<p><b>Malam ${l.round}:</b> korban incaran ${N(l.victim)}, dilindungi ${N(l.guard)}, dicek ${N(l.check)}, ditembak ${N(l.shot)}.</p>`:`<p><b>Siang ${l.round}:</b> ${l.out===null?'tidak ada yang dieliminasi':nm(l.out)+' dieliminasi'}.</p>`).join('')}</div>`}
+
+function scene(){const P=V?V.players:[],n=P.length;$('#village').style.setProperty('--cols',n<7?n||1:Math.ceil(n/2));
+  $('#village').innerHTML=P.map((p,i)=>`<div class="house ${p.alive?'':'dead'} ${i===V.me?'now':''}">${house(i,p.alive)}<b>${esc(p.name)}</b>${!p.alive&&p.role?`<small>${LABEL[p.role]}</small>`:''}</div>`).join('')}
+
+function draw(){
+  const k=V?V.phase+V.round+V.turn:'';if(k!==key){key=k;pick=null;error='';scrollTo(0,0)}
+  document.body.dataset.time=V&&['dawn','day','vote','result'].includes(V.phase)||V?.winner==='warga'?'day':'night';
+  const next=body()+`<p class="err" id="err" role="alert">${esc(error)}</p>`;
+  if(next!==html){const old=$('#name')?.value;html=next;$('#view').innerHTML=next;if(old&&$('#name'))$('#name').value=old}
+  scene();clock();
+  const c=$('#chat');c.hidden=!V;if(!V)return;
+  const wolf=!!V.chat.wolf,list=wolf?V.chat.wolf:V.chat.all,box=$('#msgs'),stick=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  c.className=wolf?'wolf':'';$('#chatName').textContent=wolf?'Chat khusus werewolf':'Chat semua pemain';
+  box.innerHTML=list.map(m=>`<p><b>${esc(m.n)}</b>${esc(m.x)}</p>`).join('')||'<p class="soft">Belum ada pesan.</p>';if(stick)box.scrollTop=box.scrollHeight;
+  $('#text').disabled=$('#chat form button').disabled=!V.write;
+  $('#text').placeholder=V.write?'Tulis pesan':V.players[V.me].alive?'Chat ditutup saat malam':'Yang sudah mati hanya bisa membaca'}
+function clock(){const t=$('#timer');if(!t)return;const s=Math.max(0,Math.ceil((ends-Date.now())/1000));t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+setInterval(clock,250);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+  if(a==='rules')return $('#dRules').showModal();if(a==='close')return $('#dRules').close();
+  if(a==='enter'){wantName=$('#name').value.trim();if(!wantName){error='Isi namamu dulu.';return draw()}
+    if(!code){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>A[x%32]).join('');creating=true;history.replaceState(0,'','/r/'+code)}
+    error='';return connect()}
+  if(a==='copy')return navigator.clipboard?.writeText($('#link').textContent).then(()=>b.textContent='Link tersalin',()=>{});
+  if(a==='pick'){pick=+b.dataset.t;return draw()}
+  error='';
+  if(a==='act'||a==='vote')return send({t:a,target:pick});
+  if(a==='kick')return send({t:a,i:+b.dataset.t});
+  send({t:a})});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='name')$('[data-a=enter]').click()});
+$('#chat form').addEventListener('submit',e=>{e.preventDefault();const i=$('#text');if(i.value.trim()&&send({t:'chat',text:i.value})!==false)i.value=''});
+if(code&&token())connect();draw();
+}</script></body></html>
