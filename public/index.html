@@ -62,9 +62,15 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(540px,calc(100vw -
 .people{display:grid;gap:8px}.people div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:8px 14px;min-height:46px}
 #err:empty{display:none}
 .house.dead.now b{color:#48656a}
+#left{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+#left #scene{position:relative;height:auto;flex:1;min-height:0}
+#left #chat{max-width:none;margin:0;padding:12px clamp(16px,2vw,28px) 16px;background:var(--bg)}
+#msgs{height:clamp(96px,22vh,220px)}#msgs p{margin:0}
+@media(min-width:900px){#left:has(#chat:not([hidden])) .house svg{max-width:min(96px,11vh)}#left:has(#chat:not([hidden])) #village{padding-bottom:10px;gap:4px 8px}}
+@media(max-width:899px){body{display:flex;flex-direction:column}#left{display:contents}#left #scene{flex:none}#left #chat{order:3;padding:0 16px 24px}#left #chat[hidden]{display:none}}
 </style></head>
 <body data-time="night">
-<section id="scene" aria-label="Kampung"><svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<div id="left"><section id="scene" aria-label="Kampung"><svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
 <g fill="var(--orb)" opacity=".75"><circle cx="90" cy="90" r="2.5"/><circle cx="210" cy="190" r="2"/><circle cx="330" cy="60" r="3"/><circle cx="420" cy="230" r="2"/><circle cx="710" cy="70" r="2.5"/><circle cx="60" cy="290" r="2"/><circle cx="750" cy="260" r="2"/></g>
 <circle cx="545" cy="205" r="135" fill="var(--orb)"/><path d="M620 93a135 135 0 0 1-135 233 135 135 0 0 0 135-233" fill="#7d9a86" opacity=".28"/><g fill="#7d9a86" opacity=".25"><circle cx="500" cy="160" r="22"/><circle cx="565" cy="235" r="14"/><circle cx="535" cy="120" r="10"/></g>
 <path d="M0 390Q120 270 260 350T560 330T800 350V900H0Z" fill="var(--hill1)"/>
@@ -73,10 +79,11 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(540px,calc(100vw -
 <path d="M0 560Q220 480 420 530T800 520V900H0Z" fill="var(--hill3)"/>
 <g fill="none" stroke="var(--hill3)" stroke-linecap="round"><path d="M92 590Q116 470 88 372" stroke-width="13"/><g stroke-width="15"><path d="M88 372Q40 330 8 372"/><path d="M88 372Q60 300 18 304"/><path d="M88 372Q104 296 150 300"/><path d="M88 372Q140 336 172 386"/><path d="M88 372Q80 420 50 440"/></g></g>
 </svg><div id="village"></div></section>
+<div id="chat" hidden><b id="chatName"></b><div id="msgs" role="log" aria-live="polite"></div><form><input id="text" maxlength="200" autocomplete="off" aria-label="Tulis pesan"><button class="go">Kirim</button></form></div></div>
 <main><nav><button data-a="rules">Aturan</button></nav><div id="view"></div>
-<div id="chat" hidden><b id="chatName"></b><div id="msgs" role="log" aria-live="polite"></div><form><input id="text" maxlength="200" autocomplete="off" aria-label="Tulis pesan"><button class="go">Kirim</button></form></div></main>
+</main>
 <dialog id="dRules"><h2>Aturan singkat</h2><ul>
-<li>Malam berjalan bergiliran: werewolf (2 menit), peramal, dokter, lalu polisi (masing-masing 1 menit).</li>
+<li>Malam berjalan bergiliran: werewolf (1 menit), peramal, dokter, lalu polisi (masing-masing 45 detik).</li>
 <li><b>Werewolf</b> berdiskusi di chat khusus. Pilihan korban terkunci; tombol "Ganti korban" membukanya lagi.</li>
 <li><b>Peramal</b> mengecek 1 pemain. <b>Dokter</b> melindungi 1 pemain, tidak boleh orang yang sama 2 malam berturut-turut.</li>
 <li><b>Polisi</b> punya 1 peluru. Perlindungan dokter tidak menahan peluru.</li>

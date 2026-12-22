@@ -15,7 +15,7 @@ const expire = s => { now = s.deadline; G.tick(s, o()); };
 
 // urutan giliran, kunci korban, ganti korban
 let s = room([W, W, P, D, C, V, V]);
-assert.equal(s.turn, W); assert.equal(s.deadline - now, 120000);
+assert.equal(s.turn, W); assert.equal(s.deadline - now, 60000);
 assert.throws(() => cmd(s, 2, 'act', { target: 5 }), /giliran/);
 assert.throws(() => cmd(s, 0, 'act', { target: 1 }), /sah/);
 cmd(s, 0, 'act', { target: 5 });
