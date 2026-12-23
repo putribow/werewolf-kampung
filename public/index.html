@@ -83,10 +83,10 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(540px,calc(100vw -
 <main><nav><button data-a="rules">Aturan</button></nav><div id="view"></div>
 </main>
 <dialog id="dRules"><h2>Aturan singkat</h2><ul>
-<li>Malam berjalan bergiliran: werewolf (1 menit), peramal, dokter, lalu polisi (masing-masing 45 detik).</li>
+<li>Malam berjalan bergiliran: werewolf (1 menit), peramal, dokter, lalu polisi (masing-masing 30 detik).</li>
 <li><b>Werewolf</b> berdiskusi di chat khusus. Pilihan korban terkunci; tombol "Ganti korban" membukanya lagi.</li>
 <li><b>Peramal</b> mengecek 1 pemain. <b>Dokter</b> melindungi 1 pemain, tidak boleh orang yang sama 2 malam berturut-turut.</li>
-<li><b>Polisi</b> punya 1 peluru. Perlindungan dokter tidak menahan peluru.</li>
+<li><b>Polisi</b> hanya ada kalau pemainnya 7 orang atau lebih. Ia punya 1 peluru. Perlindungan dokter tidak menahan peluru.</li>
 <li>Siang: diskusi 3 menit lalu voting rahasia. Seri atau abstain terbanyak: tidak ada yang dieliminasi.</li>
 <li>Warga menang kalau semua werewolf mati. Werewolf menang kalau jumlahnya sama atau lebih banyak dari sisa pemain lain.</li></ul>
 <button class="go" data-a="close">Tutup aturan</button></dialog>
@@ -152,7 +152,7 @@ function body(){
   if(p==='vote')return`<h1>Siapa yang dieliminasi?</h1>${clockHtml}<p>${V.voted} suara masuk.</p>${!me.alive?'<p class="note">Kamu sudah mati, jadi tidak ikut voting.</p>':V.myVote!==null?`<p class="note">Suaramu: <b>${V.myVote<0?'Abstain':nm(V.myVote)}</b></p>`:opts([...V.players.map((q,i)=>i).filter(i=>i!==V.me&&V.players[i].alive),-1])+confirmBtn('vote','Kirim suara')}`;
   if(p==='result'){const m=V.tally[0][1];return`<h1>${V.out!==null?nm(V.out)+' dieliminasi':'Tidak ada yang dieliminasi'}</h1>${V.out!==null?person(V.out):`<p>${V.why==='seri'?'Suara terbanyak seri.':'Abstain mendapat suara terbanyak.'}</p>`}<div class="list">${V.tally.map(([k,v])=>`<div class="bar ${v===m?'top':''}"><span>${k<0?'Abstain':nm(k)}</span><i style="width:${v/m*100}%"></i><span>${v}</span></div>`).join('')}</div>${clockHtml}`}
   const N=i=>i===null?'tidak ada':nm(i);
-  return`<h1>${V.winner==='warga'?'Warga menang':'Werewolf menang'}</h1><div class="cast">${V.players.map((q,i)=>`<div class="fallen">${ART[q.role]}<div><b>${nm(i)}</b><small>${LABEL[q.role]}, ${q.alive?'selamat':'mati'}</small></div></div>`).join('')}</div>${host?'<button class="go" data-a="again">Main Lagi</button>'+CLOSE:'<p>Menunggu tuan rumah menekan Main Lagi.</p>'}<h2>Yang sebenarnya terjadi</h2><div class="list">${V.log.map(l=>l.t==='malam'?`<p><b>Malam ${l.round}:</b> korban incaran ${N(l.victim)}, dilindungi ${N(l.guard)}, dicek ${N(l.check)}, ditembak ${N(l.shot)}.</p>`:`<p><b>Siang ${l.round}:</b> ${l.out===null?'tidak ada yang dieliminasi':nm(l.out)+' dieliminasi'}.</p>`).join('')}</div>`}
+  return`<h1>${V.winner==='warga'?'Warga menang':'Werewolf menang'}</h1><div class="cast">${V.players.map((q,i)=>`<div class="fallen">${ART[q.role]}<div><b>${nm(i)}</b><small>${LABEL[q.role]}, ${q.alive?'selamat':'mati'}</small></div></div>`).join('')}</div>${host?'<button class="go" data-a="again">Main Lagi</button>'+CLOSE:'<p>Menunggu tuan rumah menekan Main Lagi.</p>'}<h2>Yang sebenarnya terjadi</h2><div class="list">${V.log.map(l=>l.t==='malam'?`<p><b>Malam ${l.round}:</b> korban incaran ${N(l.victim)}, dilindungi ${N(l.guard)}, dicek ${N(l.check)}${V.players.some(q=>q.role==='polisi')?', ditembak '+N(l.shot):''}.</p>`:`<p><b>Siang ${l.round}:</b> ${l.out===null?'tidak ada yang dieliminasi':nm(l.out)+' dieliminasi'}.</p>`).join('')}</div>`}
 
 function scene(){const P=V?V.players:[],n=P.length;$('#village').style.setProperty('--cols',n<7?n||1:Math.ceil(n/2));
   $('#village').innerHTML=P.map((p,i)=>`<div class="house ${p.alive?'':'dead'} ${i===V.me?'now':''}">${house(i,p.alive)}<b>${esc(p.name)}</b>${!p.alive&&p.role?`<small>${LABEL[p.role]}</small>`:''}</div>`).join('')}

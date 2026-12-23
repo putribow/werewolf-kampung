@@ -1,6 +1,6 @@
 # Werewolf Kampung (versi online)
 
-Tiap pemain memakai perangkat sendiri. Berjalan di Cloudflare Workers.
+Tiap pemain memakai perangkat sendiri. Polisi hanya ada untuk 7 pemain atau lebih. Berjalan di Cloudflare Workers.
 
 ## Memasang lewat GitHub
 1. Simpan folder ini sebagai repositori GitHub.

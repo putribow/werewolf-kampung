@@ -62,6 +62,7 @@ for (let n = 5; n <= 12; n++) for (let g = 0; g < 500; g++) {
   s = G.newRoom(); for (let i = 0; i < n; i++) G.addPlayer(s, 'P' + i);
   cmd(s, 0, 'start');
   assert.equal(s.players.filter(p => p.role === W).length, G.wolvesFor(n));
+  assert.equal(s.players.filter(p => p.role === C).length, n >= 7 ? 1 : 0);
   for (let step = 0; s.phase !== 'end'; step++) {
     assert.ok(step < 3000, 'macet');
     const alive = s.players.map((p, i) => i).filter(i => s.players[i].alive);
