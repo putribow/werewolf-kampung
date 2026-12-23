@@ -1,6 +1,6 @@
 // Semua aturan game ada di sini. Tidak tahu apa-apa soal internet atau tampilan.
 export const MIN = 5, MAX = 12;
-export const SECONDS = { werewolf: 60, peramal: 30, dokter: 30, polisi: 30, lockDelay: 10, dawn: 12, day: 180, vote: 60, result: 12 };
+export const SECONDS = { werewolf: 45, peramal: 30, dokter: 30, polisi: 30, lockDelay: 10, dawn: 12, day: 180, vote: 60, result: 12 };
 const TURNS = ['werewolf', 'peramal', 'dokter', 'polisi'];
 export const wolvesFor = n => (n <= 6 ? 1 : n <= 9 ? 2 : 3);
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
