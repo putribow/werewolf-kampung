@@ -109,6 +109,9 @@ const house=(k,lit)=>`<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M26 
 let code=(location.pathname.match(/^\/r\/([A-Z2-9]{6})$/i)||[])[1]?.toUpperCase(),V=null,ws,pick=null,key='',html='',ends=0,error='',retry=0,wantName='',creating=false;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const token=()=>store('ww-'+code);
+// Tombol "Buat ruangan" hanya muncul di browser yang pernah membuka /tuan-rumah. Ini bukan pengaman ketat.
+let owner=store('ww-owner')==='1';
+if(location.pathname==='/tuan-rumah'){owner=true;store('ww-owner','1');history.replaceState(0,'','/')}
 const send=m=>ws?.readyState===1&&ws.send(JSON.stringify(m));
 function connect(){clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}
   ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/'+code);
@@ -139,7 +142,8 @@ function closeOld(){const old=store('ww-mine'),t=old&&store('ww-'+old);if(!t)ret
 const clockHtml='<div id="timer" role="timer"></div>';
 
 function body(){
-  if(!V)return`<h1>Werewolf Kampung</h1><p>${code?`Kamu diundang ke ruangan <b>${esc(code)}</b>.`:'Tiap pemain pakai perangkat sendiri. 5 sampai 12 orang.'}</p><input id="name" maxlength="14" placeholder="Namamu" aria-label="Namamu" autocomplete="off"><button class="go" data-a="enter">${code?'Gabung':'Buat ruangan'}</button>${code?'<p><a href="/" style="color:inherit">Buat ruangan baru</a></p>':''}`;
+  if(!V&&!code&&!owner)return`<h1>Werewolf Kampung</h1><p>Untuk bermain, buka link ruangan yang dikirim tuan rumah.</p>`;
+  if(!V)return`<h1>Werewolf Kampung</h1><p>${code?`Kamu diundang ke ruangan <b>${esc(code)}</b>.`:'Tiap pemain pakai perangkat sendiri. 5 sampai 12 orang.'}</p><input id="name" maxlength="14" placeholder="Namamu" aria-label="Namamu" autocomplete="off"><button class="go" data-a="enter">${code?'Gabung':'Buat ruangan'}</button>`;
   const me=V.players[V.me],host=V.me===V.host,p=V.phase;
   if(p==='lobby')return`<h1>Ruangan ${esc(code)}</h1><p>Kirim link ini ke temanmu.</p><p class="note" id="link">${esc(location.origin+'/r/'+code)}</p><button class="alt" data-a="copy">Salin link</button><div class="people">${V.players.map((q,i)=>`<div><span><b>${esc(q.name)}</b>${i===V.host?' (tuan rumah)':''}${q.online?'':' (terputus)'}</span>${host&&i!==V.me?`<button class="alt" data-a="kick" data-t="${i}">Keluarkan</button>`:''}</div>`).join('')}</div>${host?`<button class="go" data-a="start" ${V.players.length<5?'disabled':''}>${V.players.length<5?`Menunggu ${5-V.players.length} pemain lagi`:'Mulai permainan'}</button>`:'<p>Menunggu tuan rumah memulai.</p>'}${host?CLOSE:'<button class="alt" data-a="leave">Keluar ruangan</button>'}`;
   if(p==='night'){const t=V.turn,mine=me.alive&&t===me.role;let act='';
